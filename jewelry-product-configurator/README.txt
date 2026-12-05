@@ -281,3 +281,14 @@ Version 1.5.5:
   to-cart button) now leaves room for the site's sticky header: the offset is measured from the
   YOOtheme header (.tm-header / .tm-header-mobile) plus 24px, instead of a fixed 110px. The
   gentle reveal scrolls to the top of the box holding the missing field and focuses that field.
+
+Version 1.5.6: Right of withdrawal and engraving
+- An ordered wedding-ring line with engraving gets the hidden order item meta
+  _jpc_personalized = yes, plus a visible row "Υπαναχώρηση: Δεν ισχύει – εξατομικευμένο
+  κόσμημα (χάραξη)" in the cart, at checkout, on the order and in its emails.
+- Works with the EU Withdrawal Request plugin through its "ewr_item_is_withdrawable" filter:
+  such lines are not withdrawable. Orders from before 1.5.6 are recognised by their
+  "Χάραξη ανδρικής/γυναικείας" rows. Other lines keep that plugin's own answer; the filter
+  "jpc_item_is_withdrawable" allows further rules.
+- A short note under the engraving field tells the customer before buying that an engraved
+  ring is personalised and not covered by the right of withdrawal.

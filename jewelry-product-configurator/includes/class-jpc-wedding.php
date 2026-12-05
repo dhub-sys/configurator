@@ -46,6 +46,8 @@ final class JPC_Wedding {
         add_action('woocommerce_admin_process_product_object', [__CLASS__, 'save_product']);
         add_action('admin_init', [__CLASS__, 'register_settings']);
         add_action('admin_init', [__CLASS__, 'merge_default_colors']);
+        // EU Withdrawal Request plugin: engraved (personalised) rings cannot be withdrawn.
+        add_filter('ewr_item_is_withdrawable', [__CLASS__, 'withdrawable'], 10, 3);
     }
 
     /* ------------------------------------------------------------------
@@ -516,6 +518,7 @@ final class JPC_Wedding {
               <div class="jcw-name" hidden>
                 <input type="text" id="jcw_name_<?php echo esc_attr($ring); ?>" class="jc-control uk-input" maxlength="<?php echo (int) $max; ?>" autocomplete="off" placeholder="Κείμενο χάραξης (π.χ. όνομα, ημερομηνία)" aria-label="Κείμενο χάραξης <?php echo esc_attr(self::RING_LABELS[$ring]); ?>"><small class="jcw-counter">0/<?php echo (int) $max; ?></small>
               </div>
+              <p class="jcw-engrave-note" hidden>Με τη χάραξη η βέρα εξατομικεύεται για εσάς και δεν ισχύει γι’ αυτήν το δικαίωμα υπαναχώρησης.</p>
             </div>
             <?php endforeach; ?>
           </div>
@@ -668,6 +671,37 @@ final class JPC_Wedding {
         foreach (['men', 'women'] as $ring) {
             if (self::engraves($cfg, $ring) && $cfg['name_' . $ring] !== '') $rows['Χάραξη ' . self::RING_LABELS[$ring]] = '«' . $cfg['name_' . $ring] . '»';
         }
+        // The customer sees this in the cart, at checkout, on the order and in its emails.
+        if (self::is_personalized($cfg)) $rows['Υπαναχώρηση'] = self::NO_WITHDRAWAL_TEXT;
         return $rows;
+    }
+
+    /* ------------------------------------------------------------------
+     * Right of withdrawal: personalised (engraved) rings
+     * ------------------------------------------------------------------ */
+    /** Order item meta that marks a line as personalised (hidden from the customer: leading "_"). */
+    const PERSONALIZED_META = '_jpc_personalized';
+    const NO_WITHDRAWAL_TEXT = 'Δεν ισχύει – εξατομικευμένο κόσμημα (χάραξη)';
+
+    /** Engraved on at least one ring: made to the customer's specification. */
+    public static function is_personalized($cfg) {
+        return self::engraved_count($cfg) > 0;
+    }
+    /** Called when the order is created: mark personalised lines for other plugins. */
+    public static function mark_order_item($item, $cfg) {
+        if (self::is_personalized($cfg)) $item->add_meta_data(self::PERSONALIZED_META, 'yes', true);
+    }
+    /**
+     * Filter "ewr_item_is_withdrawable" of the EU Withdrawal Request plugin. A line is not
+     * withdrawable when it is marked personalised, or (orders from before 1.5.6) when it
+     * carries an engraving row. Other lines keep the plugin's own answer.
+     */
+    public static function withdrawable($ok, $item, $order = null) {
+        if (!$ok || !is_object($item) || !method_exists($item, 'get_meta')) return $ok;
+        if ($item->get_meta(self::PERSONALIZED_META, true) === 'yes') return false;
+        foreach (self::RING_LABELS as $ring_label) {
+            if (trim((string) $item->get_meta('Χάραξη ' . $ring_label, true)) !== '') return false;
+        }
+        return (bool) apply_filters('jpc_item_is_withdrawable', $ok, $item, $order);
     }
 }

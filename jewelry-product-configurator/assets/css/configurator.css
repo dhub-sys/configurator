@@ -434,3 +434,11 @@
 .jpc-wedding[data-jc-wedding="1"] .jcw-choices .jc-metal-price::before {
   content: none !important;
 }
+
+/* Engraving makes the ring personalised: no right of withdrawal (shown with the text field) */
+.jpc-wedding[data-jc-wedding="1"] .jcw-engrave-note {
+  margin: 6px 0 0;
+  font-size: 0.8em;
+  line-height: 1.4;
+  opacity: 0.75;
+}

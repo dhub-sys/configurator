@@ -127,7 +127,7 @@ jQuery(function ($) {
       const $box = $root.find('#jcw_ring_' + ring);
       const on = active.indexOf(ring) !== -1;
       $box.prop('hidden', !on);
-      $box.find('.jcw-name').prop('hidden', !engraves(ring));
+      $box.find('.jcw-name, .jcw-engrave-note').prop('hidden', !engraves(ring));
     });
     // One ring: its box takes the full width.
     $root.find('.jcw-ring').toggleClass('jc-box-full', active.length === 1).toggleClass('jc-box-half', active.length !== 1);

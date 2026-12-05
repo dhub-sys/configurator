@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Jewelry Product Configurator
  * Description: Επιλογή μετάλλου, χρώματος και μεγέθους δαχτυλιδιού για επιλεγμένες κατηγορίες WooCommerce, και configurator βερών (ζευγάρι/μονή, χρώμα, νούμερα, χάραξη).
- * Version: 1.5.5
+ * Version: 1.5.6
  * Requires Plugins: woocommerce
  * Requires PHP: 7.4
  * Author: Custom
@@ -14,7 +14,7 @@ final class JPC_Product_Configurator {
     const OPTION = 'jpc_category_ids';
     const PLACEMENT_OPTION = 'jpc_placement_mode';
     const FIELDS_OPTION = 'jpc_category_fields';
-    const VERSION = '1.5.5';
+    const VERSION = '1.5.6';
     private static $rendered = false;
 
     /** Alternative metals: one price meta per metal. Gold is the normal WooCommerce price. */
@@ -1170,6 +1170,7 @@ final class JPC_Product_Configurator {
     public static function save_order_item($item, $cart_item_key, $values, $order) {
         if (!empty($values['jc_wedding'])) {
             foreach (JPC_Wedding::labels($values['jc_wedding']) as $name => $value) $item->add_meta_data($name, $value, true);
+            JPC_Wedding::mark_order_item($item, $values['jc_wedding']);
             return;
         }
         if (empty($values['jc_config'])) return;
