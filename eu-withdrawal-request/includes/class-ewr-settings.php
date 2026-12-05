@@ -23,6 +23,9 @@ final class EWR_Settings {
             'otp_ttl'            => 10,
             'min_seconds'        => 3,
             'myaccount_button'   => 1,
+            'style_mode'         => 'uikit',
+            'link_label'         => 'Υπαναχώρηση από τη σύμβαση εδώ',
+            'link_class'         => '',
             'intro_text'         => 'Έχετε δικαίωμα να υπαναχωρήσετε από την αγορά σας εντός 14 ημερών από την παραλαβή των προϊόντων, χωρίς να αναφέρετε λόγο. Συμπληρώστε τα στοιχεία της παραγγελίας σας για να υποβάλετε τη δήλωση υπαναχώρησης.',
         ];
     }
@@ -96,6 +99,10 @@ final class EWR_Settings {
         $out['admin_email'] = is_email($email) ? $email : '';
 
         $out['intro_text'] = sanitize_textarea_field($in['intro_text'] ?? '');
+        $out['style_mode'] = ($in['style_mode'] ?? '') === 'plugin' ? 'plugin' : 'uikit';
+        $label = sanitize_text_field($in['link_label'] ?? '');
+        $out['link_label'] = $label !== '' ? mb_substr($label, 0, 120) : $d['link_label'];
+        $out['link_class'] = implode(' ', array_filter(array_map('sanitize_html_class', preg_split('/\s+/', (string) ($in['link_class'] ?? '')))));
         return $out;
     }
 
@@ -138,6 +145,28 @@ final class EWR_Settings {
                     <tr>
                         <th scope="row"><label for="ewr-intro">Εισαγωγικό κείμενο</label></th>
                         <td><textarea id="ewr-intro" class="large-text" rows="3" name="<?php echo esc_attr($name); ?>[intro_text]"><?php echo esc_textarea($o['intro_text']); ?></textarea></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Εμφάνιση φόρμας</th>
+                        <td>
+                            <label style="display:block"><input type="radio" name="<?php echo esc_attr($name); ?>[style_mode]" value="uikit" <?php checked($o['style_mode'], 'uikit'); ?>> Στυλ του theme (YOOtheme / UIkit)</label>
+                            <label style="display:block"><input type="radio" name="<?php echo esc_attr($name); ?>[style_mode]" value="plugin" <?php checked($o['style_mode'], 'plugin'); ?>> Αυτόνομο στυλ του plugin</label>
+                            <p class="description">Με το YOOtheme η φόρμα χρησιμοποιεί τις κλάσεις του UIkit (<code>uk-input</code>, <code>uk-button-primary</code>, <code>uk-alert</code>…), οπότε παίρνει χρώματα, γραμματοσειρές και κουμπιά από τον Customizer του theme.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="ewr-link-label">Λεκτικό συνδέσμου</label></th>
+                        <td>
+                            <input type="text" id="ewr-link-label" class="regular-text" maxlength="120" name="<?php echo esc_attr($name); ?>[link_label]" value="<?php echo esc_attr($o['link_label']); ?>">
+                            <p class="description">Το κείμενο του <code>[ewr_withdrawal_link]</code> και του κουμπιού στη σελίδα παραγγελίας του λογαριασμού. Μπορεί να αλλάξει και ανά shortcode: <code>[ewr_withdrawal_link label="Υπαναχώρηση"]</code>. Η Οδηγία ζητά σαφή διατύπωση, π.χ. «Υπαναχώρηση από τη σύμβαση εδώ».</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="ewr-link-class">CSS κλάση συνδέσμου</label></th>
+                        <td>
+                            <input type="text" id="ewr-link-class" class="regular-text" name="<?php echo esc_attr($name); ?>[link_class]" value="<?php echo esc_attr($o['link_class']); ?>" placeholder="π.χ. uk-link-muted ή uk-button uk-button-default">
+                            <p class="description">Προαιρετικό. Ανά shortcode: <code>[ewr_withdrawal_link class="uk-link-text"]</code>.</p>
+                        </td>
                     </tr>
                     <tr>
                         <th scope="row"><label for="ewr-admin-email">Email ειδοποίησης καταστήματος</label></th>

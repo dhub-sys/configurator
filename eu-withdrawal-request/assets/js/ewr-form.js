@@ -4,6 +4,7 @@
 
     var cfg = window.EWR || {};
     var i18n = cfg.i18n || {};
+    var classes = cfg.classes || {};
 
     function init(root) {
         var notice = root.querySelector('.ewr-notice');
@@ -14,7 +15,7 @@
 
         function message(text, type) {
             if (!text) { notice.hidden = true; notice.textContent = ''; return; }
-            notice.className = 'ewr-notice ewr-notice-' + (type || 'error');
+            notice.className = (type === 'success' ? classes.success : classes.error) || ('ewr-notice ewr-notice-' + (type || 'error'));
             notice.textContent = text;
             notice.hidden = false;
         }

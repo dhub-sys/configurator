@@ -14,6 +14,11 @@ final class EWR_Account {
         add_action('woocommerce_order_details_after_order_table', [__CLASS__, 'order_details_button'], 20);
     }
 
+    public static function label() {
+        $label = (string) EWR_Settings::get('link_label');
+        return (string) apply_filters('ewr_link_label', $label !== '' ? $label : self::LINK_LABEL);
+    }
+
     public static function url(?WC_Order $order = null) {
         $url = EWR_Settings::page_url();
         if ($url && $order) $url = add_query_arg('ewr_order', rawurlencode((string) $order->get_order_number()), $url);
@@ -41,16 +46,20 @@ final class EWR_Account {
     public static function order_details_button($order) {
         if (!$order instanceof WC_Order || !is_account_page() || !self::show_for($order)) return;
         printf(
-            '<p class="ewr-order-link"><a class="button" href="%s">%s</a></p>',
+            '<p class="ewr-order-link"><a class="%s" href="%s">%s</a></p>',
+            esc_attr(EWR_Form::uikit() ? 'uk-button uk-button-default' : 'button'),
             esc_url(self::url($order)),
-            esc_html(apply_filters('ewr_link_label', self::LINK_LABEL))
+            esc_html(self::label())
         );
     }
 
     public static function link_shortcode($atts) {
-        $atts = shortcode_atts(['label' => self::LINK_LABEL, 'class' => 'ewr-withdrawal-link'], $atts, 'ewr_withdrawal_link');
-        $url  = self::url();
+        $atts  = shortcode_atts(['label' => '', 'class' => ''], $atts, 'ewr_withdrawal_link');
+        $url   = self::url();
         if (!$url) return '';
-        return sprintf('<a class="%s" href="%s">%s</a>', esc_attr($atts['class']), esc_url($url), esc_html($atts['label']));
+        $label = trim((string) $atts['label']) !== '' ? $atts['label'] : self::label();
+        $class = trim((string) $atts['class']) !== '' ? $atts['class'] : (string) EWR_Settings::get('link_class');
+        $class = implode(' ', array_filter(array_map('sanitize_html_class', preg_split('/\s+/', 'ewr-withdrawal-link ' . $class))));
+        return sprintf('<a class="%s" href="%s">%s</a>', esc_attr($class), esc_url($url), esc_html($label));
     }
 }

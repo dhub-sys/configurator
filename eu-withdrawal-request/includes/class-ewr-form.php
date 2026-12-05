@@ -36,6 +36,10 @@ final class EWR_Form {
         wp_localize_script('ewr-form', 'EWR', [
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce'   => is_user_logged_in() ? wp_create_nonce(self::NONCE) : '',
+            'classes' => [
+                'error'   => self::cls('alert_error', 'ewr-notice ewr-notice-error'),
+                'success' => self::cls('alert_success', 'ewr-notice ewr-notice-success'),
+            ],
             'i18n'    => [
                 'error'   => __('Παρουσιάστηκε σφάλμα. Δοκιμάστε ξανά.', 'eu-withdrawal-request'),
                 'noItems' => __('Επιλέξτε τουλάχιστον ένα προϊόν.', 'eu-withdrawal-request'),
@@ -52,33 +56,29 @@ final class EWR_Form {
 
         ob_start();
         ?>
-        <div class="ewr" id="<?php echo esc_attr($uid); ?>">
+        <div class="<?php echo esc_attr(self::root_class()); ?>" id="<?php echo esc_attr($uid); ?>">
             <div class="ewr-notice" role="alert" aria-live="assertive" hidden></div>
 
-            <form class="ewr-step" data-step="lookup" novalidate>
+            <form class="<?php echo esc_attr(self::cls('form', 'ewr-step')); ?>" data-step="lookup" novalidate>
                 <?php if (EWR_Settings::get('intro_text') !== '') : ?>
-                    <p class="ewr-intro"><?php echo nl2br(esc_html(EWR_Settings::get('intro_text'))); ?></p>
+                    <p class="<?php echo esc_attr(self::cls('intro', 'ewr-intro')); ?>"><?php echo nl2br(esc_html(EWR_Settings::get('intro_text'))); ?></p>
                 <?php endif; ?>
                 <?php if ($logged_in) : ?>
-                    <p class="ewr-hint"><?php
+                    <p class="<?php echo esc_attr(self::cls('hint', 'ewr-hint')); ?>"><?php
                         /* translators: %s: display name */
                         echo esc_html(sprintf(__('Είστε συνδεδεμένος/η ως %s. Μπορείτε να υποβάλετε δήλωση για παραγγελίες του λογαριασμού σας.', 'eu-withdrawal-request'), $user->display_name)); ?></p>
                 <?php else : ?>
-                    <p class="ewr-hint"><?php esc_html_e('Θα σας στείλουμε κωδικό επαλήθευσης στο email της παραγγελίας. Αν έχετε λογαριασμό, μπορείτε και να συνδεθείτε.', 'eu-withdrawal-request'); ?></p>
+                    <p class="<?php echo esc_attr(self::cls('hint', 'ewr-hint')); ?>"><?php esc_html_e('Θα σας στείλουμε κωδικό επαλήθευσης στο email της παραγγελίας. Αν έχετε λογαριασμό, μπορείτε και να συνδεθείτε.', 'eu-withdrawal-request'); ?></p>
                 <?php endif; ?>
 
-                <p class="ewr-field">
-                    <label for="<?php echo esc_attr($uid); ?>-name"><?php esc_html_e('Ονοματεπώνυμο', 'eu-withdrawal-request'); ?> <span aria-hidden="true">*</span></label>
-                    <input type="text" id="<?php echo esc_attr($uid); ?>-name" name="name" required maxlength="120" autocomplete="name" value="<?php echo esc_attr($name); ?>">
-                </p>
-                <p class="ewr-field">
-                    <label for="<?php echo esc_attr($uid); ?>-order"><?php esc_html_e('Αριθμός παραγγελίας', 'eu-withdrawal-request'); ?> <span aria-hidden="true">*</span></label>
-                    <input type="text" id="<?php echo esc_attr($uid); ?>-order" name="order" required maxlength="64" autocomplete="off" inputmode="text" value="<?php echo esc_attr($prefill); ?>">
-                </p>
-                <p class="ewr-field">
-                    <label for="<?php echo esc_attr($uid); ?>-email"><?php echo $logged_in ? esc_html__('Email για την επιβεβαίωση', 'eu-withdrawal-request') : esc_html__('Email παραγγελίας', 'eu-withdrawal-request'); ?> <span aria-hidden="true">*</span></label>
-                    <input type="email" id="<?php echo esc_attr($uid); ?>-email" name="email" required maxlength="190" autocomplete="email" value="<?php echo esc_attr($email); ?>">
-                </p>
+                <?php
+                self::field($uid . '-name', __('Ονοματεπώνυμο', 'eu-withdrawal-request'), true,
+                    '<input type="text" id="' . esc_attr($uid) . '-name" name="name" required maxlength="120" autocomplete="name" class="' . esc_attr(self::cls('input')) . '" value="' . esc_attr($name) . '">');
+                self::field($uid . '-order', __('Αριθμός παραγγελίας', 'eu-withdrawal-request'), true,
+                    '<input type="text" id="' . esc_attr($uid) . '-order" name="order" required maxlength="64" autocomplete="off" class="' . esc_attr(self::cls('input')) . '" value="' . esc_attr($prefill) . '">');
+                self::field($uid . '-email', $logged_in ? __('Email για την επιβεβαίωση', 'eu-withdrawal-request') : __('Email παραγγελίας', 'eu-withdrawal-request'), true,
+                    '<input type="email" id="' . esc_attr($uid) . '-email" name="email" required maxlength="190" autocomplete="email" class="' . esc_attr(self::cls('input')) . '" value="' . esc_attr($email) . '">');
+                ?>
 
                 <div class="ewr-hp" aria-hidden="true">
                     <label for="<?php echo esc_attr($uid); ?>-hp">Website</label>
@@ -87,41 +87,102 @@ final class EWR_Form {
                 <input type="hidden" name="<?php echo esc_attr(EWR_Security::TIME_FIELD); ?>" value="<?php echo esc_attr(EWR_Security::time_token()); ?>">
 
                 <?php if (EWR_Security::turnstile_enabled()) : ?>
-                    <div class="ewr-turnstile cf-turnstile" data-sitekey="<?php echo esc_attr(EWR_Settings::get('turnstile_site_key')); ?>" data-action="<?php echo esc_attr(EWR_Security::TURNSTILE_ACTION); ?>" data-language="auto"></div>
+                    <div class="<?php echo esc_attr(self::cls('field', 'ewr-turnstile cf-turnstile')); ?>" data-sitekey="<?php echo esc_attr(EWR_Settings::get('turnstile_site_key')); ?>" data-action="<?php echo esc_attr(EWR_Security::TURNSTILE_ACTION); ?>" data-language="auto"></div>
                 <?php endif; ?>
 
-                <p class="ewr-actions"><button type="submit" class="button ewr-button"><?php esc_html_e('Συνέχεια', 'eu-withdrawal-request'); ?></button></p>
+                <div class="<?php echo esc_attr(self::cls('actions', 'ewr-actions')); ?>"><button type="submit" class="<?php echo esc_attr(self::cls('button', 'ewr-button')); ?>"><?php esc_html_e('Συνέχεια', 'eu-withdrawal-request'); ?></button></div>
             </form>
 
-            <form class="ewr-step" data-step="otp" novalidate hidden>
+            <form class="<?php echo esc_attr(self::cls('form', 'ewr-step')); ?>" data-step="otp" novalidate hidden>
                 <p class="ewr-otp-text"></p>
-                <p class="ewr-field">
-                    <label for="<?php echo esc_attr($uid); ?>-code"><?php esc_html_e('Κωδικός επαλήθευσης (6 ψηφία)', 'eu-withdrawal-request'); ?></label>
-                    <input type="text" id="<?php echo esc_attr($uid); ?>-code" name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" class="ewr-code">
-                </p>
-                <p class="ewr-actions">
-                    <button type="submit" class="button ewr-button"><?php esc_html_e('Επαλήθευση', 'eu-withdrawal-request'); ?></button>
-                    <button type="button" class="ewr-link" data-ewr="resend"><?php esc_html_e('Αποστολή νέου κωδικού', 'eu-withdrawal-request'); ?></button>
-                    <button type="button" class="ewr-link" data-ewr="restart"><?php esc_html_e('Αλλαγή στοιχείων', 'eu-withdrawal-request'); ?></button>
-                </p>
+                <?php
+                self::field($uid . '-code', __('Κωδικός επαλήθευσης (6 ψηφία)', 'eu-withdrawal-request'), false,
+                    '<input type="text" id="' . esc_attr($uid) . '-code" name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" class="' . esc_attr(self::cls('code', 'ewr-code')) . '">');
+                ?>
+                <div class="<?php echo esc_attr(self::cls('actions', 'ewr-actions')); ?>">
+                    <button type="submit" class="<?php echo esc_attr(self::cls('button', 'ewr-button')); ?>"><?php esc_html_e('Επαλήθευση', 'eu-withdrawal-request'); ?></button>
+                    <button type="button" class="<?php echo esc_attr(self::cls('link', 'ewr-link')); ?>" data-ewr="resend"><?php esc_html_e('Αποστολή νέου κωδικού', 'eu-withdrawal-request'); ?></button>
+                    <button type="button" class="<?php echo esc_attr(self::cls('link', 'ewr-link')); ?>" data-ewr="restart"><?php esc_html_e('Αλλαγή στοιχείων', 'eu-withdrawal-request'); ?></button>
+                </div>
             </form>
 
-            <form class="ewr-step" data-step="confirm" novalidate hidden>
+            <form class="<?php echo esc_attr(self::cls('form', 'ewr-step')); ?>" data-step="confirm" novalidate hidden>
                 <div class="ewr-confirm-body"></div>
-                <p class="ewr-field">
-                    <label for="<?php echo esc_attr($uid); ?>-reason"><?php esc_html_e('Σχόλιο (προαιρετικό – δεν απαιτείται αιτιολόγηση)', 'eu-withdrawal-request'); ?></label>
-                    <textarea id="<?php echo esc_attr($uid); ?>-reason" name="reason" rows="3" maxlength="1000"></textarea>
-                </p>
-                <p class="ewr-actions">
-                    <button type="submit" class="button ewr-button ewr-button-confirm"><?php echo esc_html(apply_filters('ewr_confirm_label', self::CONFIRM_LABEL)); ?></button>
-                    <button type="button" class="ewr-link" data-ewr="restart"><?php esc_html_e('Ακύρωση', 'eu-withdrawal-request'); ?></button>
-                </p>
+                <?php
+                self::field($uid . '-reason', __('Σχόλιο (προαιρετικό – δεν απαιτείται αιτιολόγηση)', 'eu-withdrawal-request'), false,
+                    '<textarea id="' . esc_attr($uid) . '-reason" name="reason" rows="3" maxlength="1000" class="' . esc_attr(self::cls('textarea')) . '"></textarea>');
+                ?>
+                <div class="<?php echo esc_attr(self::cls('actions', 'ewr-actions')); ?>">
+                    <button type="submit" class="<?php echo esc_attr(self::cls('button', 'ewr-button ewr-button-confirm')); ?>"><?php echo esc_html(apply_filters('ewr_confirm_label', self::CONFIRM_LABEL)); ?></button>
+                    <button type="button" class="<?php echo esc_attr(self::cls('link', 'ewr-link')); ?>" data-ewr="restart"><?php esc_html_e('Ακύρωση', 'eu-withdrawal-request'); ?></button>
+                </div>
             </form>
 
-            <div class="ewr-step ewr-done" data-step="done" hidden tabindex="-1"></div>
+            <div class="<?php echo esc_attr(self::cls('done', 'ewr-step ewr-done')); ?>" data-step="done" hidden tabindex="-1"></div>
         </div>
         <?php
         return (string) ob_get_clean();
+    }
+
+    /* ------------------------------------------------------------------ styling */
+
+    /**
+     * UIkit classes, so YOOtheme (and any UIkit theme) styles the form with its own
+     * inputs, buttons, alerts and cards. «plugin» mode uses the plugin's own CSS instead.
+     */
+    const UIKIT = [
+        'form'          => 'uk-form-stacked',
+        'field'         => 'uk-margin',
+        'label'         => 'uk-form-label',
+        'controls'      => 'uk-form-controls',
+        'input'         => 'uk-input',
+        'textarea'      => 'uk-textarea',
+        'select'        => 'uk-select uk-form-width-xsmall',
+        'checkbox'      => 'uk-checkbox',
+        'code'          => 'uk-input uk-form-width-small',
+        'button'        => 'uk-button uk-button-primary',
+        'link'          => 'uk-button uk-button-link',
+        'actions'       => 'uk-margin-medium-top',
+        'intro'         => 'uk-margin',
+        'hint'          => 'uk-text-meta',
+        'meta'          => 'uk-text-meta',
+        'title'         => 'uk-h4',
+        'list'          => 'uk-list uk-list-divider',
+        'statement'     => 'uk-card uk-card-default uk-card-small uk-card-body uk-margin',
+        'done'          => 'uk-alert uk-alert-success',
+        'alert_error'   => 'uk-alert uk-alert-danger',
+        'alert_success' => 'uk-alert uk-alert-success',
+    ];
+    const PLUGIN = [
+        'button' => 'button',
+    ];
+
+    public static function uikit() {
+        return EWR_Settings::get('style_mode') !== 'plugin';
+    }
+
+    public static function cls($key, $base = '') {
+        $map   = self::uikit() ? self::UIKIT : self::PLUGIN;
+        $extra = (string) apply_filters('ewr_css_class', $map[$key] ?? '', $key, self::uikit());
+        return trim($base . ' ' . $extra);
+    }
+
+    private static function root_class() {
+        return 'ewr ' . (self::uikit() ? 'ewr--uikit' : 'ewr--plugin');
+    }
+
+    /** Label + control, in the markup UIkit's stacked form expects. $control is already escaped. */
+    private static function field($id, $label, $required, $control) {
+        printf(
+            '<div class="%1$s"><label class="%2$s" for="%3$s">%4$s%5$s</label><div class="%6$s">%7$s</div></div>',
+            esc_attr(self::cls('field', 'ewr-field')),
+            esc_attr(self::cls('label', 'ewr-label')),
+            esc_attr($id),
+            esc_html($label),
+            $required ? ' <span aria-hidden="true">*</span>' : '',
+            esc_attr(self::cls('controls', 'ewr-controls')),
+            $control // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
+        );
     }
 
     /* ------------------------------------------------------------------ AJAX helpers */
@@ -328,23 +389,23 @@ final class EWR_Form {
         $date = $order->get_date_created();
         ob_start();
         ?>
-        <h3 class="ewr-title"><?php
+        <h3 class="<?php echo esc_attr(self::cls('title', 'ewr-title')); ?>"><?php
             /* translators: %s: order number */
             echo esc_html(sprintf(__('Δήλωση υπαναχώρησης – παραγγελία #%s', 'eu-withdrawal-request'), $order->get_order_number())); ?></h3>
         <p><?php esc_html_e('Επιλέξτε τα προϊόντα για τα οποία υπαναχωρείτε από τη σύμβαση. Από προεπιλογή έχουν επιλεγεί όλα.', 'eu-withdrawal-request'); ?></p>
-        <ul class="ewr-items">
+        <ul class="<?php echo esc_attr(self::cls('list', 'ewr-items')); ?>">
             <?php foreach ($rows as $row) :
                 $available = $row['withdrawable'] && $row['remaining'] > 0; ?>
                 <li class="ewr-item<?php echo $available ? '' : ' is-disabled'; ?>">
                     <label>
-                        <input type="checkbox" name="items[]" value="<?php echo (int) $row['id']; ?>" <?php echo $available ? 'checked' : 'disabled'; ?>>
+                        <input type="checkbox" class="<?php echo esc_attr(self::cls('checkbox')); ?>" name="items[]" value="<?php echo (int) $row['id']; ?>" <?php echo $available ? 'checked' : 'disabled'; ?>>
                         <span class="ewr-item-name"><?php echo esc_html($row['name']); ?>
-                            <?php if ($row['meta'] !== '') : ?><small><?php echo esc_html($row['meta']); ?></small><?php endif; ?>
+                            <?php if ($row['meta'] !== '') : ?><small class="<?php echo esc_attr(self::cls('meta')); ?>"><?php echo esc_html($row['meta']); ?></small><?php endif; ?>
                         </span>
                     </label>
                     <?php if ($available && $row['remaining'] > 1) : ?>
                         <span class="ewr-qty"><label><?php esc_html_e('Ποσότητα', 'eu-withdrawal-request'); ?>
-                            <select name="qty[<?php echo (int) $row['id']; ?>]">
+                            <select class="<?php echo esc_attr(self::cls('select')); ?>" name="qty[<?php echo (int) $row['id']; ?>]">
                                 <?php for ($i = $row['remaining']; $i >= 1; $i--) : ?>
                                     <option value="<?php echo (int) $i; ?>"><?php echo (int) $i; ?></option>
                                 <?php endfor; ?>
@@ -352,14 +413,14 @@ final class EWR_Form {
                     <?php elseif ($available) : ?>
                         <span class="ewr-qty">× 1</span>
                     <?php elseif (!$row['withdrawable']) : ?>
-                        <span class="ewr-note"><?php esc_html_e('Εξαιρείται από το δικαίωμα υπαναχώρησης (π.χ. κατασκευή κατά παραγγελία).', 'eu-withdrawal-request'); ?></span>
+                        <span class="<?php echo esc_attr(self::cls('meta', 'ewr-note')); ?>"><?php esc_html_e('Εξαιρείται από το δικαίωμα υπαναχώρησης (π.χ. κατασκευή κατά παραγγελία).', 'eu-withdrawal-request'); ?></span>
                     <?php else : ?>
-                        <span class="ewr-note"><?php esc_html_e('Έχει ήδη υποβληθεί δήλωση ή επιστραφεί.', 'eu-withdrawal-request'); ?></span>
+                        <span class="<?php echo esc_attr(self::cls('meta', 'ewr-note')); ?>"><?php esc_html_e('Έχει ήδη υποβληθεί δήλωση ή επιστραφεί.', 'eu-withdrawal-request'); ?></span>
                     <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>
-        <div class="ewr-statement">
+        <div class="<?php echo esc_attr(self::cls('statement', 'ewr-statement')); ?>">
             <p><strong><?php esc_html_e('Δήλωση:', 'eu-withdrawal-request'); ?></strong>
             <?php
             /* translators: 1: order number, 2: order date */
@@ -375,7 +436,7 @@ final class EWR_Form {
         $r = EWR_Requests::get($request_id);
         ob_start();
         ?>
-        <h3 class="ewr-title"><?php esc_html_e('Η δήλωση υπαναχώρησης υποβλήθηκε', 'eu-withdrawal-request'); ?></h3>
+        <h3 class="<?php echo esc_attr(self::cls('title', 'ewr-title')); ?>"><?php esc_html_e('Η δήλωση υπαναχώρησης υποβλήθηκε', 'eu-withdrawal-request'); ?></h3>
         <p><?php
             /* translators: 1: reference, 2: date-time */
             echo esc_html(sprintf(__('Αριθμός αιτήματος: %1$s – Υποβλήθηκε στις %2$s.', 'eu-withdrawal-request'), $r['reference'], EWR_Requests::format_time($r['submitted_gmt']))); ?></p>

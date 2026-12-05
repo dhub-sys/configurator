@@ -1,4 +1,4 @@
-EU WITHDRAWAL REQUEST – ΥΠΑΝΑΧΩΡΗΣΗ 1.0.0
+EU WITHDRAWAL REQUEST – ΥΠΑΝΑΧΩΡΗΣΗ 1.1.0
 
 Λειτουργία υπαναχώρησης για WooCommerce κατά την Οδηγία (ΕΕ) 2023/2673
 (νέο άρθρο 11α της Οδηγίας 2011/83/ΕΕ, εφαρμογή από 19/06/2026).
@@ -14,6 +14,18 @@ EU WITHDRAWAL REQUEST – ΥΠΑΝΑΧΩΡΗΣΗ 1.0.0
    [ewr_withdrawal_link] – κείμενο «Υπαναχώρηση από τη σύμβαση εδώ».
 5. Εξαιρέστε τη σελίδα της φόρμας από page cache/minify αν χρειαστεί
    (η φόρμα είναι συμβατή με cache για επισκέπτες, αλλά το Turnstile χρειάζεται JS).
+
+ΕΜΦΑΝΙΣΗ (1.1.0)
+- Προεπιλογή «Στυλ του theme (YOOtheme / UIkit)»: η φόρμα χρησιμοποιεί κλάσεις UIkit
+  (uk-form-stacked, uk-input, uk-select, uk-checkbox, uk-button-primary,
+  uk-button-link, uk-alert-danger/success, uk-card, uk-list-divider, uk-text-meta),
+  οπότε κληρονομεί χρώματα, γραμματοσειρές, πεδία και κουμπιά από τον Customizer
+  της YOOtheme. Το CSS του plugin κρατά μόνο τη διάταξη.
+- «Αυτόνομο στυλ του plugin»: για themes χωρίς UIkit.
+- Φίλτρο ewr_css_class($classes, $key, $uikit) για αλλαγή κλάσεων ανά στοιχείο.
+- Λεκτικό και CSS κλάση του συνδέσμου [ewr_withdrawal_link] από τις ρυθμίσεις·
+  ανά shortcode: [ewr_withdrawal_link label="..." class="uk-link-muted"].
+  Το ίδιο λεκτικό χρησιμοποιείται στο κουμπί της σελίδας παραγγελίας.
 
 ΡΟΗ
 - Συνδεδεμένος πελάτης: Ονοματεπώνυμο + αριθμός παραγγελίας + email επιβεβαίωσης.
@@ -59,7 +71,7 @@ EU WITHDRAWAL REQUEST – ΥΠΑΝΑΧΩΡΗΣΗ 1.0.0
 ewr_find_order_by_number, ewr_item_is_withdrawable, ewr_order_eligibility,
 ewr_delivery_timestamp, ewr_withdrawal_deadline, ewr_client_ip,
 ewr_turnstile_hostnames, ewr_lookup_limit, ewr_otp_order_limit,
-ewr_confirm_label, ewr_link_label, ewr_customer_email_html,
+ewr_confirm_label, ewr_link_label, ewr_css_class, ewr_customer_email_html,
 ewr_request_created (action), ewr_request_status_changed (action).
 
 ΣΗΜΕΙΩΣΗ
