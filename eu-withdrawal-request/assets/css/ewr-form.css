@@ -1,0 +1,38 @@
+.ewr { max-width: 640px; margin: 0 auto; }
+.ewr [hidden] { display: none !important; }
+.ewr.is-busy { cursor: progress; }
+.ewr-field { margin: 0 0 1em; }
+.ewr-field label { display: block; font-weight: 600; margin-bottom: .3em; }
+.ewr-field input[type=text],
+.ewr-field input[type=email],
+.ewr-field textarea { width: 100%; box-sizing: border-box; }
+.ewr-code { max-width: 10em; font-size: 1.4em; letter-spacing: .3em; text-align: center; }
+.ewr-hint, .ewr-intro { margin-bottom: 1em; }
+.ewr-hint { opacity: .8; font-size: .95em; }
+.ewr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75em 1.25em; margin-top: 1.25em; }
+.ewr-link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.ewr-button[disabled], .ewr-link[disabled] { opacity: .6; cursor: progress; }
+.ewr-button-confirm { font-weight: 700; }
+.ewr-turnstile { margin: 1em 0; min-height: 65px; }
+
+/* Honeypot: off-screen, not display:none (some bots skip hidden fields). */
+.ewr-hp { position: absolute !important; left: -10000px !important; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+.ewr-notice { padding: .8em 1em; margin: 0 0 1em; border-left: 4px solid; border-radius: 2px; }
+.ewr-notice-error { border-color: #b32d2e; background: #fcf0f1; color: #3c1112; }
+.ewr-notice-success { border-color: #00a32a; background: #edfaef; color: #0b2e13; }
+
+.ewr-title { margin: 0 0 .6em; }
+.ewr-items { list-style: none; margin: 0 0 1em; padding: 0; border-top: 1px solid rgba(0,0,0,.1); }
+.ewr-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5em 1em; padding: .75em 0; border-bottom: 1px solid rgba(0,0,0,.1); }
+.ewr-item > label { display: flex; align-items: flex-start; gap: .6em; flex: 1 1 60%; cursor: pointer; }
+.ewr-item input[type=checkbox] { margin-top: .25em; }
+.ewr-item-name small { display: block; opacity: .75; }
+.ewr-item.is-disabled { opacity: .6; }
+.ewr-item.is-disabled > label { cursor: default; }
+.ewr-qty select { margin-left: .4em; width: auto; }
+.ewr-note { font-size: .9em; flex-basis: 100%; padding-left: 1.9em; }
+.ewr-statement { padding: 1em; background: rgba(0,0,0,.035); border-radius: 3px; margin-bottom: 1em; }
+.ewr-statement p:last-child { margin-bottom: 0; }
+.ewr-done { padding: 1.25em; border: 1px solid #00a32a; border-radius: 3px; background: #edfaef; outline: none; }
+.ewr-order-link { margin-top: 1em; }
