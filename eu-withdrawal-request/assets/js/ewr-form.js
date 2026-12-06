@@ -31,19 +31,32 @@
             if (html) box.innerHTML = text; else box.textContent = text;
 
             if (ukModal && window.UIkit && window.UIkit.modal) {
-                modalContent.innerHTML = '';
-                modalContent.appendChild(box);
+                fill(box, type);
                 window.UIkit.modal(modal).show();
                 return;
             }
             if (!ukModal && modal && typeof modal.showModal === 'function') {
-                modalContent.innerHTML = '';
-                modalContent.appendChild(box);
+                fill(box, type);
                 if (!modal.open) modal.showModal();
                 if (okButton) okButton.focus();
                 return;
             }
             if (!html) window.alert(text);
+        }
+
+        /** The whole modal takes the message's own (theme) colours; the inner box goes flat. */
+        function fill(box, type) {
+            var dialog = modal.querySelector('.uk-modal-dialog, .ewr-modal-dialog');
+            modalContent.innerHTML = '';
+            modalContent.appendChild(box);
+            var cs = window.getComputedStyle(box);
+            var bg = cs.backgroundColor;
+            if (dialog) {
+                dialog.style.backgroundColor = (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') ? bg : '';
+                dialog.style.color = cs.color;
+                dialog.classList.toggle('ewr-modal-error', type !== 'success');
+            }
+            box.classList.add('ewr-flat');
         }
 
         function closeModal() {

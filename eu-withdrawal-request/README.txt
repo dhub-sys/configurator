@@ -1,4 +1,4 @@
-EU WITHDRAWAL REQUEST – ΥΠΑΝΑΧΩΡΗΣΗ 1.2.0
+EU WITHDRAWAL REQUEST – ΥΠΑΝΑΧΩΡΗΣΗ 1.3.0
 
 Λειτουργία υπαναχώρησης για WooCommerce κατά την Οδηγία (ΕΕ) 2023/2673
 (νέο άρθρο 11α της Οδηγίας 2011/83/ΕΕ, εφαρμογή από 19/06/2026).
@@ -25,6 +25,14 @@ EU WITHDRAWAL REQUEST – ΥΠΑΝΑΧΩΡΗΣΗ 1.2.0
   κέντρο της οθόνης, ώστε να φαίνονται όπου κι αν έχει κάνει scroll ο χρήστης.
   Με YOOtheme: το modal της UIkit (UIkit.modal) με το στυλ του theme· κλείνει με
   «Εντάξει», ×, Esc ή κλικ έξω από αυτό. (1.2.0)
+- Section σε markup YOOtheme (1.3.0): uk-container uk-container-xsmall > uk-grid >
+  <h1 class="uk-h2 uk-heading-line uk-font-tertiary"><span>τίτλος</span></h1> + φόρμα.
+  Τίτλος, κλάσεις τίτλου και κλάσεις container ρυθμίζονται. Ο τίτλος του theme
+  κρύβεται στη σελίδα της φόρμας (ρύθμιση) ώστε να μη φαίνεται δύο φορές.
+  Αν βάλετε το shortcode μέσα σε section του YOOtheme Builder, αδειάστε τις
+  «Κλάσεις container».
+- Το modal έχει border-radius 18px (CSS μεταβλητή --ewr-modal-radius) και παίρνει
+  ολόκληρο το χρώμα φόντου/κειμένου του μηνύματος (uk-alert-success / -danger του theme).
 - «Αυτόνομο στυλ του plugin»: για themes χωρίς UIkit· τα μηνύματα ανοίγουν σε
   native <dialog> του browser.
 - Φίλτρο ewr_css_class($classes, $key, $uikit) για αλλαγή κλάσεων ανά στοιχείο.

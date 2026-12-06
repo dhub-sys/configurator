@@ -26,6 +26,10 @@ final class EWR_Settings {
             'style_mode'         => 'uikit',
             'link_label'         => 'Υπαναχώρηση από τη σύμβαση εδώ',
             'link_class'         => '',
+            'heading_text'       => '',
+            'heading_class'      => 'uk-h2 uk-heading-line uk-font-tertiary',
+            'container_class'    => 'uk-container uk-container-xsmall',
+            'hide_theme_title'   => 1,
             'intro_text'         => 'Έχετε δικαίωμα να υπαναχωρήσετε από την αγορά σας εντός 14 ημερών από την παραλαβή των προϊόντων, χωρίς να αναφέρετε λόγο. Συμπληρώστε τα στοιχεία της παραγγελίας σας για να υποβάλετε τη δήλωση υπαναχώρησης.',
         ];
     }
@@ -99,11 +103,19 @@ final class EWR_Settings {
         $out['admin_email'] = is_email($email) ? $email : '';
 
         $out['intro_text'] = sanitize_textarea_field($in['intro_text'] ?? '');
+        $out['heading_text']     = mb_substr(sanitize_text_field($in['heading_text'] ?? ''), 0, 200);
+        $out['heading_class']    = self::classes($in['heading_class'] ?? '');
+        $out['container_class']  = self::classes($in['container_class'] ?? '');
+        $out['hide_theme_title'] = empty($in['hide_theme_title']) ? 0 : 1;
         $out['style_mode'] = ($in['style_mode'] ?? '') === 'plugin' ? 'plugin' : 'uikit';
         $label = sanitize_text_field($in['link_label'] ?? '');
         $out['link_label'] = $label !== '' ? mb_substr($label, 0, 120) : $d['link_label'];
         $out['link_class'] = implode(' ', array_filter(array_map('sanitize_html_class', preg_split('/\s+/', (string) ($in['link_class'] ?? '')))));
         return $out;
+    }
+
+    private static function classes($value) {
+        return implode(' ', array_filter(array_map('sanitize_html_class', preg_split('/\s+/', (string) $value))));
     }
 
     public static function strip_wc($status) {
@@ -152,6 +164,19 @@ final class EWR_Settings {
                             <label style="display:block"><input type="radio" name="<?php echo esc_attr($name); ?>[style_mode]" value="uikit" <?php checked($o['style_mode'], 'uikit'); ?>> Στυλ του theme (YOOtheme / UIkit)</label>
                             <label style="display:block"><input type="radio" name="<?php echo esc_attr($name); ?>[style_mode]" value="plugin" <?php checked($o['style_mode'], 'plugin'); ?>> Αυτόνομο στυλ του plugin</label>
                             <p class="description">Με το YOOtheme η φόρμα χρησιμοποιεί τις κλάσεις του UIkit (<code>uk-input</code>, <code>uk-button-primary</code>, <code>uk-alert</code>…), οπότε παίρνει χρώματα, γραμματοσειρές και κουμπιά από τον Customizer του theme.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="ewr-heading">Τίτλος φόρμας</label></th>
+                        <td>
+                            <input type="text" id="ewr-heading" class="regular-text" name="<?php echo esc_attr($name); ?>[heading_text]" value="<?php echo esc_attr($o['heading_text']); ?>" placeholder="(τίτλος της σελίδας)">
+                            <p class="description">Κενό = ο τίτλος της σελίδας. «-» = χωρίς τίτλο.</p>
+                            <p><label for="ewr-heading-class">Κλάσεις τίτλου (&lt;h1&gt;)</label><br>
+                            <input type="text" id="ewr-heading-class" class="regular-text" name="<?php echo esc_attr($name); ?>[heading_class]" value="<?php echo esc_attr($o['heading_class']); ?>"></p>
+                            <p><label for="ewr-container-class">Κλάσεις container</label><br>
+                            <input type="text" id="ewr-container-class" class="regular-text" name="<?php echo esc_attr($name); ?>[container_class]" value="<?php echo esc_attr($o['container_class']); ?>">
+                            <span class="description">Κενό = χωρίς container (αν βάλετε το shortcode μέσα σε section του YOOtheme Builder).</span></p>
+                            <p><label><input type="checkbox" name="<?php echo esc_attr($name); ?>[hide_theme_title]" value="1" <?php checked($o['hide_theme_title']); ?>> Απόκρυψη του τίτλου του theme στη σελίδα της φόρμας (για να μη φαίνεται δύο φορές)</label></p>
                         </td>
                     </tr>
                     <tr>

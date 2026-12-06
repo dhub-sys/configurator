@@ -14,6 +14,7 @@ final class EWR_Form {
 
     public static function init() {
         add_shortcode('ewr_withdrawal_form', [__CLASS__, 'shortcode']);
+        add_filter('the_title', [__CLASS__, 'hide_theme_title'], 20, 2);
         // Registered on init: block themes render shortcodes before wp_enqueue_scripts.
         add_action('init', [__CLASS__, 'register_assets']);
         foreach (['lookup', 'resend', 'verify', 'confirm'] as $step) {
@@ -26,6 +27,37 @@ final class EWR_Form {
         wp_register_style('ewr-form', EWR_URL . 'assets/css/ewr-form.css', [], EWR_VERSION);
         wp_register_script('ewr-form', EWR_URL . 'assets/js/ewr-form.js', [], EWR_VERSION, ['in_footer' => true, 'strategy' => 'defer']);
         wp_register_script('ewr-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', [], null, ['in_footer' => true, 'strategy' => 'defer']);
+    }
+
+    /**
+     * The form prints its own <h1> inside the xsmall section, so the theme's page
+     * title is emptied on the form page (main loop only: menus, lists and <title> keep it).
+     */
+    public static function hide_theme_title($title, $post_id = 0) {
+        if (is_admin() || !EWR_Settings::get('hide_theme_title') || !in_the_loop() || !is_main_query()) return $title;
+        $page_id = (int) EWR_Settings::get('page_id');
+        if (!$page_id || (int) $post_id !== $page_id || !is_page($page_id)) return $title;
+        if (!has_shortcode((string) get_post_field('post_content', $page_id), 'ewr_withdrawal_form')) return $title;
+        return '';
+    }
+
+    /** Section in YOOtheme's own markup: container > grid > column > heading + form. */
+    private static function section($form) {
+        $container = (string) EWR_Settings::get('container_class');
+        $heading   = (string) EWR_Settings::get('heading_text');
+        if ($heading === '') {
+            $page_id = (int) EWR_Settings::get('page_id');
+            $heading = $page_id ? get_post_field('post_title', $page_id) : '';
+        }
+        $h = '';
+        if ($heading !== '' && $heading !== '-') {
+            $h = sprintf('<h1 class="%s"><span>%s</span></h1>', esc_attr(trim('ewr-heading ' . EWR_Settings::get('heading_class'))), esc_html($heading));
+        }
+        if ($container === '') return $h . $form;
+        return '<div class="' . esc_attr($container) . ' ewr-section">'
+            . '<div class="uk-grid tm-grid-expand uk-child-width-1-1 uk-grid-margin">'
+            . '<div class="uk-width-1-1">' . $h . $form . '</div>'
+            . '</div></div>';
     }
 
     public static function shortcode() {
@@ -140,7 +172,7 @@ final class EWR_Form {
             <div class="<?php echo esc_attr(self::cls('done', 'ewr-step ewr-done')); ?>" data-step="done" hidden tabindex="-1"></div>
         </div>
         <?php
-        return (string) ob_get_clean();
+        return self::section((string) ob_get_clean());
     }
 
     /* ------------------------------------------------------------------ styling */
