@@ -1,4 +1,4 @@
-EU WITHDRAWAL REQUEST – ΥΠΑΝΑΧΩΡΗΣΗ 1.1.0
+EU WITHDRAWAL REQUEST – ΥΠΑΝΑΧΩΡΗΣΗ 1.2.0
 
 Λειτουργία υπαναχώρησης για WooCommerce κατά την Οδηγία (ΕΕ) 2023/2673
 (νέο άρθρο 11α της Οδηγίας 2011/83/ΕΕ, εφαρμογή από 19/06/2026).
@@ -21,7 +21,12 @@ EU WITHDRAWAL REQUEST – ΥΠΑΝΑΧΩΡΗΣΗ 1.1.0
   uk-button-link, uk-alert-danger/success, uk-card, uk-list-divider, uk-text-meta),
   οπότε κληρονομεί χρώματα, γραμματοσειρές, πεδία και κουμπιά από τον Customizer
   της YOOtheme. Το CSS του plugin κρατά μόνο τη διάταξη.
-- «Αυτόνομο στυλ του plugin»: για themes χωρίς UIkit.
+- Μηνύματα (σφάλματα, «στάλθηκε νέος κωδικός», επιβεβαίωση υποβολής) σε popup στο
+  κέντρο της οθόνης, ώστε να φαίνονται όπου κι αν έχει κάνει scroll ο χρήστης.
+  Με YOOtheme: το modal της UIkit (UIkit.modal) με το στυλ του theme· κλείνει με
+  «Εντάξει», ×, Esc ή κλικ έξω από αυτό. (1.2.0)
+- «Αυτόνομο στυλ του plugin»: για themes χωρίς UIkit· τα μηνύματα ανοίγουν σε
+  native <dialog> του browser.
 - Φίλτρο ewr_css_class($classes, $key, $uikit) για αλλαγή κλάσεων ανά στοιχείο.
 - Λεκτικό και CSS κλάση του συνδέσμου [ewr_withdrawal_link] από τις ρυθμίσεις·
   ανά shortcode: [ewr_withdrawal_link label="..." class="uk-link-muted"].

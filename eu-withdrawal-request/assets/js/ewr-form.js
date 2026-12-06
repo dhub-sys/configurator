@@ -7,17 +7,55 @@
     var classes = cfg.classes || {};
 
     function init(root) {
-        var notice = root.querySelector('.ewr-notice');
+        var modal = root.querySelector('.ewr-modal');
+        var modalContent = modal && modal.querySelector('.ewr-modal-content');
         var steps = {};
         root.querySelectorAll('.ewr-step').forEach(function (el) { steps[el.getAttribute('data-step')] = el; });
         var token = '';
         var busy = false;
 
-        function message(text, type) {
-            if (!text) { notice.hidden = true; notice.textContent = ''; return; }
-            notice.className = (type === 'success' ? classes.success : classes.error) || ('ewr-notice ewr-notice-' + (type || 'error'));
-            notice.textContent = text;
-            notice.hidden = false;
+        /**
+         * Messages open in a modal, so they are seen wherever the visitor has scrolled to.
+         * YOOtheme / UIkit: the theme's own UIkit.modal. Otherwise: native <dialog>.
+         * (UIkit moves its modal to <body>, so all references are kept from here.)
+         * html=true only for server-rendered fragments.
+         */
+        var ukModal = !!(modal && modal.hasAttribute('uk-modal'));
+        var okButton = modal && modal.querySelector('.ewr-modal-ok');
+
+        function message(text, type, html) {
+            if (!text) return;
+            var cls = (type === 'success' ? classes.success : classes.error) || ('ewr-notice ewr-notice-' + (type || 'error'));
+            var box = document.createElement('div');
+            box.className = cls;
+            if (html) box.innerHTML = text; else box.textContent = text;
+
+            if (ukModal && window.UIkit && window.UIkit.modal) {
+                modalContent.innerHTML = '';
+                modalContent.appendChild(box);
+                window.UIkit.modal(modal).show();
+                return;
+            }
+            if (!ukModal && modal && typeof modal.showModal === 'function') {
+                modalContent.innerHTML = '';
+                modalContent.appendChild(box);
+                if (!modal.open) modal.showModal();
+                if (okButton) okButton.focus();
+                return;
+            }
+            if (!html) window.alert(text);
+        }
+
+        function closeModal() {
+            if (ukModal) { if (window.UIkit) window.UIkit.modal(modal).hide(); return; }
+            if (modal && modal.open) modal.close();
+        }
+
+        if (modal && ukModal) {
+            modal.addEventListener('shown', function () { if (okButton) okButton.focus(); });
+        } else if (modal) {
+            // Click on the backdrop (the dialog element itself, outside the box) closes it.
+            modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
         }
 
         function resetTurnstile() {
@@ -66,7 +104,6 @@
                         else if (action === 'ewr_lookup') resetTurnstile();
                         return;
                     }
-                    message('');
                     done(data);
                 });
         }
@@ -107,6 +144,7 @@
             send('ewr_confirm', new FormData(form), form.querySelector('button[type=submit]'), function (data) {
                 steps.done.innerHTML = data.html || '';
                 show('done');
+                message(data.html || '', 'success', true);
             });
         });
 
@@ -123,7 +161,8 @@
             if (!btn || !root.contains(btn)) return;
             e.preventDefault();
             var what = btn.getAttribute('data-ewr');
-            if (what === 'restart') { message(''); restart(); }
+            if (what === 'close') { closeModal(); return; }
+            if (what === 'restart') { restart(); }
             if (what === 'resend') {
                 send('ewr_resend', new FormData(), btn, function (data) { message(data.message || i18n.sent, 'success'); });
             }

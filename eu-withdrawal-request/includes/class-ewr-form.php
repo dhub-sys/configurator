@@ -57,7 +57,26 @@ final class EWR_Form {
         ob_start();
         ?>
         <div class="<?php echo esc_attr(self::root_class()); ?>" id="<?php echo esc_attr($uid); ?>">
-            <div class="ewr-notice" role="alert" aria-live="assertive" hidden></div>
+            <?php if (self::uikit()) : // YOOtheme / UIkit modal component ?>
+                <div class="ewr-modal uk-flex-top" id="<?php echo esc_attr($uid); ?>-modal" uk-modal="stack: true">
+                    <div class="uk-modal-dialog uk-modal-body uk-margin-auto-vertical" role="alertdialog" aria-modal="true" aria-describedby="<?php echo esc_attr($uid); ?>-modal-content">
+                        <button class="uk-modal-close-default" type="button" uk-close aria-label="<?php esc_attr_e('Κλείσιμο', 'eu-withdrawal-request'); ?>"></button>
+                        <div class="ewr-modal-content" id="<?php echo esc_attr($uid); ?>-modal-content"></div>
+                        <p class="uk-margin-top uk-margin-remove-bottom uk-text-right">
+                            <button type="button" class="uk-button uk-button-primary uk-modal-close ewr-modal-ok"><?php esc_html_e('Εντάξει', 'eu-withdrawal-request'); ?></button>
+                        </p>
+                    </div>
+                </div>
+            <?php else : // themes without UIkit: native dialog ?>
+                <dialog class="ewr-modal" aria-describedby="<?php echo esc_attr($uid); ?>-modal-content">
+                    <div class="ewr-modal-dialog">
+                        <div class="ewr-modal-content" id="<?php echo esc_attr($uid); ?>-modal-content" role="alert"></div>
+                        <div class="ewr-modal-actions">
+                            <button type="button" class="<?php echo esc_attr(self::cls('button', 'ewr-button ewr-modal-ok')); ?>" data-ewr="close"><?php esc_html_e('Εντάξει', 'eu-withdrawal-request'); ?></button>
+                        </div>
+                    </div>
+                </dialog>
+            <?php endif; ?>
 
             <form class="<?php echo esc_attr(self::cls('form', 'ewr-step')); ?>" data-step="lookup" novalidate>
                 <?php if (EWR_Settings::get('intro_text') !== '') : ?>

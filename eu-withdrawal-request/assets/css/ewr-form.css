@@ -21,12 +21,26 @@
 .ewr-done { outline: none; }
 .ewr-statement > :last-child { margin-bottom: 0; }
 
+/* Message popup. UIkit mode uses the theme's uk-modal; these rules are for the native <dialog> fallback. */
+dialog.ewr-modal { padding: 0; border: 0; background: transparent; width: 600px; max-width: calc(100% - 30px); max-height: calc(100% - 30px); overflow: auto; color: inherit; }
+dialog.ewr-modal::backdrop { background: rgba(0, 0, 0, .6); }
+.ewr-modal-dialog { box-sizing: border-box; width: 100%; }
+.ewr-modal-content > :last-child { margin-bottom: 0; }
+.ewr-modal-content > * > :last-child { margin-bottom: 0; }
+.ewr-modal-content .uk-alert { margin-top: 0; }
+.ewr-modal .uk-modal-dialog { padding-top: 50px; }
+.ewr-modal-actions { display: flex; justify-content: flex-end; }
+body:has(dialog.ewr-modal[open]) { overflow: hidden; }
+
 /* ---------- UIkit / YOOtheme: everything else comes from the theme ---------- */
 .ewr--uikit .ewr-item input[type=checkbox] { margin-top: .2em; flex: none; }
 .ewr--uikit .ewr-qty .uk-select { width: auto; min-width: 70px; }
 .ewr--uikit .ewr-code { max-width: 10em; }
 
 /* ---------- Plugin's own look (setting "Αυτόνομο στυλ") ---------- */
+dialog.ewr-modal .ewr-modal-dialog { background: #fff; color: #222; padding: 1.5em; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+dialog.ewr-modal .ewr-modal-actions { margin-top: 1.25em; }
+dialog.ewr-modal .ewr-notice { margin: 0; }
 .ewr--plugin .ewr-field { margin: 0 0 1em; }
 .ewr--plugin .ewr-label { display: block; font-weight: 600; margin-bottom: .3em; }
 .ewr--plugin .ewr-field input[type=text],

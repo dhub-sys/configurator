@@ -2,7 +2,7 @@
 /**
  * Plugin Name: EU Withdrawal Request – Υπαναχώρηση
  * Description: Λειτουργία υπαναχώρησης για WooCommerce σύμφωνα με την Οδηγία (ΕΕ) 2023/2673 (άρθρο 11α της Οδηγίας 2011/83/ΕΕ). Συνδεδεμένοι πελάτες: έλεγχος ότι η παραγγελία ανήκει στον λογαριασμό. Επισκέπτες: αριθμός παραγγελίας + email + κωδικός OTP. Προστασία με honeypot, χρονική παγίδα, όρια αιτημάτων και Cloudflare Turnstile.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires at least: 6.3
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -12,7 +12,7 @@
  */
 if (!defined('ABSPATH')) exit;
 
-define('EWR_VERSION', '1.1.0');
+define('EWR_VERSION', '1.2.0');
 define('EWR_FILE', __FILE__);
 define('EWR_DIR', plugin_dir_path(__FILE__));
 define('EWR_URL', plugin_dir_url(__FILE__));
