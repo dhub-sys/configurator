@@ -76,6 +76,10 @@ final class EWR_Form {
                 'error'   => __('Παρουσιάστηκε σφάλμα. Δοκιμάστε ξανά.', 'eu-withdrawal-request'),
                 'noItems' => __('Επιλέξτε τουλάχιστον ένα προϊόν.', 'eu-withdrawal-request'),
                 'sent'    => __('Στάλθηκε νέος κωδικός.', 'eu-withdrawal-request'),
+                /* translators: 1: masked email (in bold), 2: minutes */
+                'otpSent' => __('Στείλαμε έναν 6ψήφιο κωδικό στο %1$s. Ισχύει για %2$s λεπτά.', 'eu-withdrawal-request'),
+                'otpCode' => __('Συμπληρώστε τον 6ψήφιο κωδικό.', 'eu-withdrawal-request'),
+                'expired' => __('Ο κωδικός έληξε', 'eu-withdrawal-request'),
             ],
         ]);
 
@@ -145,15 +149,38 @@ final class EWR_Form {
             </form>
 
             <form class="<?php echo esc_attr(self::cls('form', 'ewr-step')); ?>" data-step="otp" novalidate hidden>
-                <p class="ewr-otp-text"></p>
-                <?php
-                self::field($uid . '-code', __('Κωδικός επαλήθευσης (6 ψηφία)', 'eu-withdrawal-request'), false,
-                    '<input type="text" id="' . esc_attr($uid) . '-code" name="code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" class="' . esc_attr(self::cls('code', 'ewr-code')) . '">');
-                ?>
-                <div class="<?php echo esc_attr(self::cls('actions', 'ewr-actions')); ?>">
-                    <button type="submit" class="<?php echo esc_attr(self::cls('button', 'ewr-button')); ?>"><?php esc_html_e('Επαλήθευση', 'eu-withdrawal-request'); ?></button>
-                    <button type="button" class="<?php echo esc_attr(self::cls('link', 'ewr-link')); ?>" data-ewr="resend"><?php esc_html_e('Αποστολή νέου κωδικού', 'eu-withdrawal-request'); ?></button>
-                    <button type="button" class="<?php echo esc_attr(self::cls('link', 'ewr-link')); ?>" data-ewr="restart"><?php esc_html_e('Αλλαγή στοιχείων', 'eu-withdrawal-request'); ?></button>
+                <div class="<?php echo esc_attr(self::cls('otp_card', 'ewr-otp-card')); ?>">
+                    <h3 class="<?php echo esc_attr(self::cls('otp_title', 'ewr-otp-title')); ?>"><?php esc_html_e('Ελέγξτε το email σας', 'eu-withdrawal-request'); ?></h3>
+                    <p class="ewr-otp-text"></p>
+
+                    <div class="ewr-otp-boxes" role="group" aria-label="<?php esc_attr_e('Κωδικός επαλήθευσης 6 ψηφίων', 'eu-withdrawal-request'); ?>">
+                        <?php for ($i = 1; $i <= 6; $i++) : ?>
+                            <input type="text" class="<?php echo esc_attr(self::cls('input', 'ewr-otp-digit')); ?>" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+                                   autocomplete="<?php echo $i === 1 ? 'one-time-code' : 'off'; ?>"
+                                   aria-label="<?php echo esc_attr(sprintf(__('Ψηφίο %1$d από 6', 'eu-withdrawal-request'), $i)); ?>"<?php echo $i === 1 ? ' id="' . esc_attr($uid) . '-code"' : ''; ?>>
+                        <?php endfor; ?>
+                    </div>
+                    <input type="hidden" name="code" value="">
+
+                    <div class="ewr-otp-timer">
+                        <progress class="<?php echo esc_attr(self::cls('progress', 'ewr-otp-progress')); ?>" value="0" max="100"></progress>
+                        <div class="ewr-otp-timer-row">
+                            <span class="ewr-otp-timer-label"><?php esc_html_e('Ο κωδικός λήγει σε', 'eu-withdrawal-request'); ?></span>
+                            <strong class="ewr-otp-left" aria-live="off">0:00</strong>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="<?php echo esc_attr(self::cls('button_block', 'ewr-button ewr-otp-submit')); ?>"><?php esc_html_e('Επιβεβαίωση', 'eu-withdrawal-request'); ?></button>
+                    <button type="button" class="<?php echo esc_attr(self::cls('link_block', 'ewr-link ewr-otp-resend')); ?>" data-ewr="resend" disabled>
+                        <?php esc_html_e('Αποστολή νέου κωδικού', 'eu-withdrawal-request'); ?><span class="ewr-otp-wait"></span>
+                    </button>
+
+                    <p class="<?php echo esc_attr(self::cls('meta', 'ewr-otp-note')); ?>">
+                        <?php
+                        /* translators: %d: attempts per code */
+                        echo esc_html(sprintf(__('Για λόγους ασφαλείας επιτρέπονται έως %d προσπάθειες ανά κωδικό. Δεν βρίσκετε το email; Ελέγξτε και τα ανεπιθύμητα.', 'eu-withdrawal-request'), EWR_Session::MAX_OTP_ATTEMPTS)); ?>
+                        <br><button type="button" class="<?php echo esc_attr(self::cls('link', 'ewr-link')); ?>" data-ewr="restart"><?php esc_html_e('Αλλαγή στοιχείων', 'eu-withdrawal-request'); ?></button>
+                    </p>
                 </div>
             </form>
 
@@ -203,9 +230,15 @@ final class EWR_Form {
         'done'          => 'uk-alert uk-alert-success',
         'alert_error'   => 'uk-alert uk-alert-danger',
         'alert_success' => 'uk-alert uk-alert-success',
+        'otp_card'      => 'uk-card uk-card-default uk-card-body',
+        'otp_title'     => 'uk-card-title',
+        'progress'      => 'uk-progress',
+        'button_block'  => 'uk-button uk-button-primary uk-width-1-1',
+        'link_block'    => 'uk-button uk-button-link uk-width-1-1',
     ];
     const PLUGIN = [
-        'button' => 'button',
+        'button'       => 'button',
+        'button_block' => 'button',
     ];
 
     public static function uikit() {
@@ -259,6 +292,17 @@ final class EWR_Form {
         $data  = EWR_Session::get($token);
         if (!$data) self::fail(__('Η συνεδρία έληξε. Ξεκινήστε ξανά.', 'eu-withdrawal-request'), ['restart' => true]);
         return $data;
+    }
+
+    /** What the OTP card needs: masked email and the two countdowns (seconds). */
+    private static function otp_state(array $data) {
+        $ttl = 60 * (int) EWR_Settings::get('otp_ttl');
+        return [
+            'email'      => self::mask_email((string) $data['email']),
+            'ttl'        => $ttl,
+            'expires_in' => max(0, (int) ($data['otp_expires'] ?? 0) - time()),
+            'resend_in'  => max(0, EWR_Session::RESEND_COOLDOWN - (time() - (int) ($data['otp_sent_at'] ?? 0))),
+        ];
     }
 
     private static function mask_email($email) {
@@ -330,12 +374,7 @@ final class EWR_Form {
             EWR_Session::delete($token);
             self::fail(__('Δεν ήταν δυνατή η αποστολή του email. Δοκιμάστε ξανά ή επικοινωνήστε μαζί μας.', 'eu-withdrawal-request'));
         }
-        wp_send_json_success([
-            'step'  => 'otp',
-            'token' => $token,
-            /* translators: 1: masked email, 2: minutes */
-            'text'  => sprintf(__('Στείλαμε κωδικό 6 ψηφίων στο %1$s. Ισχύει για %2$d λεπτά. Ελέγξτε και τον φάκελο ανεπιθύμητης αλληλογραφίας.', 'eu-withdrawal-request'), self::mask_email($email), (int) EWR_Settings::get('otp_ttl')),
-        ]);
+        wp_send_json_success(['step' => 'otp', 'token' => $token] + self::otp_state($data));
     }
 
     public static function ajax_resend() {
@@ -345,7 +384,7 @@ final class EWR_Form {
         $wait = EWR_Session::RESEND_COOLDOWN - (time() - (int) ($data['otp_sent_at'] ?? 0));
         if ($wait > 0) {
             /* translators: %d: seconds */
-            self::fail(sprintf(__('Περιμένετε %d δευτερόλεπτα πριν ζητήσετε νέο κωδικό.', 'eu-withdrawal-request'), $wait));
+            self::fail(sprintf(__('Περιμένετε %d δευτερόλεπτα πριν ζητήσετε νέο κωδικό.', 'eu-withdrawal-request'), $wait), ['resend_in' => $wait]);
         }
         if ((int) ($data['otp_sends'] ?? 0) >= EWR_Session::MAX_OTP_SENDS
             || !EWR_Security::rate_ok('otp|' . (int) $data['order_id'], (int) apply_filters('ewr_otp_order_limit', 6), HOUR_IN_SECONDS)) {
@@ -357,7 +396,7 @@ final class EWR_Form {
         if (!EWR_Emails::otp($data['email'], $code, $order->get_order_number())) {
             self::fail(__('Δεν ήταν δυνατή η αποστολή του email. Δοκιμάστε ξανά.', 'eu-withdrawal-request'));
         }
-        wp_send_json_success(['message' => __('Στάλθηκε νέος κωδικός.', 'eu-withdrawal-request')]);
+        wp_send_json_success(['message' => __('Στάλθηκε νέος κωδικός.', 'eu-withdrawal-request')] + self::otp_state($data));
     }
 
     public static function ajax_verify() {
